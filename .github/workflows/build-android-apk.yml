@@ -27,3 +27,5 @@ jobs:
           if-no-files-found: error
 
 # Rebuild after launcher icon resource fix.
+
+# Rebuild with corrected full reminder artwork in launcher resources.
