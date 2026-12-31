@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>অফিসের কাজ — ডেইলি টাস্ক ও হিস্টোরি</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-light: #e0e7ff;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.07);
+    --radius: 16px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,-apple-system,sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+
+  /* LOGIN PAGE */
+  .login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  }
+  .login-card {
+    background: #fff;
+    width: 100%;
+    max-width: 390px;
+    border-radius: 22px;
+    padding: 28px 22px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.28);
+  }
+  .login-header { text-align: center; margin-bottom: 22px; }
+  .login-header .ic {
+    width: 62px; height: 62px; border-radius: 18px;
+    background: var(--primary-light); color: var(--primary-dark);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 30px; margin-bottom: 10px;
+  }
+  .login-header h1 { font-size: 22px; font-weight: 800; color: var(--text); }
+  .login-header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .login-err {
+    background: #fee2e2; color: #b91c1c; border-radius: 10px;
+    padding: 10px 12px; font-size: 13px; font-weight: 600;
+    margin-bottom: 14px; display: none; text-align: center;
+  }
+  .login-note {
+    margin-top: 14px; font-size: 12px; color: var(--muted);
+    text-align: center; line-height: 1.5;
+  }
+
+  /* APP WRAPPER */
+  #appShell { display: none; }
+  .page { display:none; padding: 0 0 90px; min-height: 100vh; }
+  .page.active { display:block; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(5px);} to{opacity:1; transform:translateY(0);} }
+  .container { max-width: 640px; margin: 0 auto; padding: 16px; }
+
+  /* TOP APP BAR */
+  .appbar {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color:#fff; padding: 20px 18px 22px;
+    border-radius: 0 0 22px 22px;
+    box-shadow: 0 6px 24px rgba(30,58,138,.25);
+  }
+  .appbar-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .appbar-left { display:flex; align-items:center; gap:12px; }
+  .appbar h1 { font-size: 21px; font-weight: 700; }
+  .appbar .sub { font-size: 13px; opacity:.88; margin-top: 3px; }
+  .role-badge {
+    display:inline-flex; align-items:center; gap:4px;
+    background: rgba(255,255,255,.22); color:#fff;
+    padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    margin-left: 6px; vertical-align: middle;
+  }
+  .back-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: rgba(255,255,255,.18); color:#fff;
+    border:none; font-size:20px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .top-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .top-action-btn {
+    background: rgba(255,255,255,.18); color:#fff; border:none;
+    padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    cursor:pointer; white-space:nowrap;
+  }
+  .top-action-btn.logout-btn { background: rgba(220,38,38,.85); }
+
+  /* STATS */
+  .stats-row { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .stat-card {
+    background: var(--card); border-radius: var(--radius);
+    padding: 15px; box-shadow: var(--shadow);
+    display:flex; align-items:center; gap: 12px;
+  }
+  .stat-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: #fef3c7; color: #d97706;
+    display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0;
+  }
+  .stat-icon.done { background:#dcfce7; color: var(--success); }
+  .stat-info .num { font-size: 22px; font-weight: 800; }
+  .stat-info .lbl { font-size: 12px; color: var(--muted); }
+
+  /* SECTION HEADER */
+  .section-head {
+    display:flex; align-items:center; justify-content:space-between;
+    margin: 18px 0 12px; gap: 8px;
+  }
+  .section-head h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+  .add-small-btn {
+    background: var(--primary); color: #fff; border: none;
+    padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display:flex; align-items:center; gap:4px;
+    box-shadow: 0 4px 10px rgba(29,78,216,.25);
+  }
+
+  /* STORAGE WARNING */
+  .storage-note {
+    background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+    padding: 10px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 14px;
+    display:none; line-height: 1.5;
+  }
+
+  /* CARD & FORM */
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display:flex; align-items:center; gap: 6px; font-size: 14px; font-weight: 700; margin-bottom: 7px; }
+  .text-input, select, textarea {
+    width: 100%; padding: 12px 14px;
+    border: 2px solid var(--border); border-radius: 12px;
+    font-size: 15px; background:#fff; color: var(--text);
+    transition: border-color .15s;
+  }
+  .text-input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29,78,216,.12);
+  }
+  textarea { resize: vertical; min-height: 68px; }
+
+  /* DATE TIME PICKER */
+  .dt-box { background:#f8fafc; border: 2px dashed #cbd5e1; border-radius: 14px; padding: 11px; margin-bottom: 10px; }
+  .dt-row { display:flex; align-items:center; gap: 9px; }
+  .dt-row .dt-ic { font-size: 22px; flex-shrink:0; }
+  .input-with-btn {
+    flex: 1; display:flex; align-items:stretch;
+    border: 2px solid var(--border); border-radius: 11px;
+    background:#fff; overflow:hidden;
+  }
+  .input-with-btn:focus-within { border-color: var(--primary); }
+  .input-with-btn input[type=text] {
+    flex: 1; border: none; outline: none; background: transparent;
+    padding: 11px 12px; font-size: 15px; font-weight: 600; color: var(--primary-dark);
+    letter-spacing: 1px; min-width: 0; margin: 0;
+  }
+  .input-with-btn input[type=text]::placeholder { color:#94a3b8; font-weight:400; letter-spacing:0; }
+  .input-with-btn .icon-btn {
+    background: var(--primary-light); border:none; cursor:pointer;
+    font-size: 20px; padding: 0 13px; display:flex; align-items:center; justify-content:center;
+    border-left: 1px solid var(--border); flex-shrink:0;
+  }
+  .native-picker { position:absolute; width:1px; height:1px; opacity:0; border:none; padding:0; pointer-events:auto; }
+  .err-msg { font-size: 12px; color: var(--danger); margin-top: 5px; min-height: 16px; padding-left: 2px; }
+
+  .btn-primary {
+    width: 100%; padding: 14px; border: none; border-radius: 13px;
+    background: linear-gradient(135deg,#1d4ed8,#3b82f6);
+    color:#fff; font-size: 16px; font-weight: 700; cursor:pointer;
+    box-shadow: 0 6px 18px rgba(29,78,216,.3);
+  }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-secondary-cancel {
+    width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 13px;
+    background: #fff; color: var(--muted); font-size: 14px; font-weight: 700; cursor:pointer;
+    margin-top: 10px; display:none;
+  }
+
+  /* TASK ITEM */
+  .task-card {
+    background: var(--card); border-radius: 14px; padding: 15px;
+    margin-bottom: 12px; box-shadow: var(--shadow);
+    border-left: 4px solid var(--primary);
+  }
+  .task-card.upcoming-card {
+    border-left-color: #94a3b8;
+    background: #f8fafc;
+    opacity: 0.9;
+  }
+  .task-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom: 8px; }
+  .task-title { font-size: 16px; font-weight: 700; color: var(--text); word-break: break-word; }
+  .task-meta { display:flex; flex-wrap:wrap; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 10px; align-items:center; }
+
+  .repeat-badge {
+    display:inline-flex; align-items:center; gap:4px;
+    background:#e0e7ff; color:#1d4ed8;
+    padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700;
+  }
+  .today-badge {
+    display:inline-flex; align-items:center; gap:4px;
+    background:#fef3c7; color:#b45309;
+    padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700;
+  }
+  .overdue-badge {
+    display:inline-flex; align-items:center; gap:4px;
+    background:#fee2e2; color:#b91c1c;
+    padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700;
+  }
+  .locked-badge {
+    display:inline-flex; align-items:center; gap:4px;
+    background:#e2e8f0; color:#475569;
+    padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700;
+  }
+
+  .task-note {
+    font-size: 13px; color: #475569; background: #f8fafc;
+    padding: 8px 10px; border-radius: 8px; margin-bottom: 10px;
+    border-left: 2px solid #94a3b8;
+  }
+  .task-actions { display:flex; gap: 8px; align-items:center; }
+  .btn-complete {
+    flex: 1; padding: 10px 14px; border: none; border-radius: 10px;
+    background: #dcfce7; color: #15803d; font-size: 14px; font-weight: 700;
+    cursor: pointer; display:flex; align-items:center; justify-content:center; gap: 6px;
+  }
+  .btn-complete:active { background: #bbf7d0; }
+  .btn-locked {
+    flex: 1; padding: 10px 14px; border: none; border-radius: 10px;
+    background: #e2e8f0; color: #64748b; font-size: 13px; font-weight: 700;
+    cursor: not-allowed; display:flex; align-items:center; justify-content:center; gap: 6px;
+  }
+  .btn-icon-edit {
+    width: 40px; height: 40px; border-radius: 10px; border: none;
+    background: #e0e7ff; color: var(--primary); font-size: 16px;
+    cursor: pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .btn-icon-del {
+    width: 40px; height: 40px; border-radius: 10px; border: none;
+    background: #fee2e2; color: var(--danger); font-size: 16px;
+    cursor: pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+
+  /* HISTORY ITEM */
+  .history-card {
+    background: var(--card); border-radius: 14px; padding: 14px;
+    margin-bottom: 10px; box-shadow: var(--shadow);
+    border-left: 4px solid var(--success);
+    opacity: .92;
+  }
+  .history-card .task-title { text-decoration: line-through; color: var(--muted); font-size: 15px; }
+  .hist-badge {
+    display:inline-block; background:#dcfce7; color:#15803d;
+    padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .hist-actions { display:flex; gap: 8px; margin-top: 8px; }
+  .btn-undo {
+    flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: 9px;
+    background: #fff; color: var(--primary); font-size: 13px; font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-del-hist {
+    padding: 8px 12px; border: none; border-radius: 9px;
+    background: #fee2e2; color: var(--danger); font-size: 13px; font-weight: 600;
+    cursor: pointer;
+  }
+
+  .empty {
+    text-align:center; padding: 32px 16px; color: var(--muted);
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .empty .ic { font-size: 40px; margin-bottom: 8px; }
+  .empty p { font-size: 14px; line-height: 1.6; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: #0f172a; color:#fff; padding: 11px 20px; border-radius: 30px;
+    font-size: 13px; font-weight: 600; opacity:0; pointer-events:none;
+    transition: all .25s ease; z-index: 999; box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    max-width: 90%; text-align:center;
+  }
+  .toast.show { opacity:1; transform: translateX(-50%) translateY(0); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 1000;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 18px; padding: 20px;
+    width: 100%; max-width: 420px; box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  }
+  .modal-box h3 { font-size: 17px; margin-bottom: 10px; }
+  .modal-box p { font-size: 14px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+  .modal-box textarea {
+    width: 100%; height: 110px; padding: 10px; border: 2px solid var(--border);
+    border-radius: 10px; font-size: 12px; margin-bottom: 12px; font-family: monospace;
+  }
+  .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+  .modal-actions button {
+    padding: 10px 16px; border-radius: 10px; border: none;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .btn-modal-cancel { background: #e2e8f0; color: #334155; }
+  .btn-modal-ok { background: var(--primary); color: #fff; }
+  .btn-modal-danger { background: var(--danger); color: #fff; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; left:0; right:0; bottom:0;
+    background:#fff; border-top: 1px solid var(--border);
+    display:flex; justify-content:space-around;
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 20px rgba(15,23,42,.06);
+    z-index: 100;
+  }
+  .nav-item {
+    background:none; border:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap: 2px;
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    padding: 6px 18px; border-radius: 12px;
+  }
+  .nav-item .ni-ic { font-size: 21px; }
+  .nav-item.active { color: var(--primary); }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="ic">🔐</div>
+      <h1>অফিসের কাজ লগইন</h1>
+      <p>চালিয়ে যেতে আপনার ইউজারনেম ও পাসওয়ার্ড দিন</p>
+    </div>
+
+    <div id="loginErr" class="login-err"></div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label" for="loginUser">👤 ইউজারনেম</label>
+        <input type="text" class="text-input" id="loginUser" placeholder="ইউজারনেম লিখুন" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="loginPass">🔑 পাসওয়ার্ড</label>
+        <input type="password" class="text-input" id="loginPass" placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn-primary">🚪 লগইন করুন</button>
+    </form>
+
+    <div class="login-note">
+      ইউজার শুধু কাজ দেখতে ও সম্পন্ন করতে পারবেন।<br>
+      এডমিন কাজ যোগ, এডিট, ডিলিট ও ব্যাকআপ করতে পারবেন।
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP SHELL ==================== -->
+<div id="appShell">
+
+  <!-- ==================== HOME ==================== -->
+  <div id="homePage" class="page active">
+    <div class="appbar">
+      <div class="appbar-row">
+        <div class="appbar-left">
+          <div>
+            <h1>🏢 অফিসের কাজ <span class="role-badge" id="roleBadge"></span></h1>
+            <div class="sub" id="homeSub">প্রতিটি কাজ দিনে শুধু একবার সম্পন্ন করা যাবে</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="top-action-btn" id="notifyBtn" onclick="requestNotifyPermission()" title="নোটিফিকেশন চালু করুন">🔔</button>
+          <button class="top-action-btn admin-only" onclick="openBackupModal()">💾 ব্যাকআপ</button>
+          <button class="top-action-btn logout-btn" onclick="logout()">🚪 লগআউট</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="storage-note" id="storageNote">
+        ⚠️ এই Preview অ্যাপে স্থায়ী সেভ ব্লক থাকতে পারে। স্থায়ীভাবে সেভ রাখতে ফাইলটি Chrome ব্রাউজারে খুলুন অথবা উপরের <b>💾 ব্যাকআপ</b> বাটন দিয়ে ডেটা কপি করে রাখুন।
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">📌</div>
+          <div class="stat-info">
+            <div class="num" id="statPending">0</div>
+            <div class="lbl">আজকের বাকি কাজ</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon done">✅</div>
+          <div class="stat-info">
+            <div class="num" id="statDone">0</div>
+            <div class="lbl">আজ সম্পন্ন</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>📋 আজ ও আগের বাকি কাজ</h2>
+        <button class="add-small-btn admin-only" onclick="openAddForm()">➕ নতুন কাজ</button>
+      </div>
+
+      <div id="pendingList"></div>
+
+      <!-- আসন্ন কাজের সেকশন -->
+      <div id="upcomingSection" style="display:none; margin-top:24px;">
+        <div class="section-head">
+          <h2>⏳ আসন্ন কাজ (ভবিষ্যতের)</h2>
+        </div>
+        <div id="upcomingList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FORM (ADMIN ONLY) ==================== -->
+  <div id="formPage" class="page">
+    <div class="appbar">
+      <div class="appbar-row">
+        <div class="appbar-left">
+          <button class="back-btn" onclick="cancelEditAndGoHome()">←</button>
+          <div>
+            <h1 style="font-size:20px;" id="formHeading">নতুন অফিসের কাজ</h1>
+            <div class="sub">কাজের নাম, তারিখ, সময় ও পুনরাবৃত্তি দিন</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" style="padding-top:16px;">
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label" for="title">📝 কাজের নাম কী?</label>
+          <input type="text" class="text-input" id="title" placeholder="যেমন: ডেইলি রিপোর্ট পাঠানো">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="dateText">📅 তারিখ নির্বাচন করুন</label>
+          <div class="dt-box">
+            <div class="dt-row">
+              <span class="dt-ic">📅</span>
+              <div class="input-with-btn">
+                <input type="text" id="dateText" placeholder="25/12/2026" maxlength="10" inputmode="text" autocomplete="off">
+                <button type="button" class="icon-btn" onclick="openNativeDate()" title="ক্যালেন্ডার">📅</button>
+              </div>
+            </div>
+            <div class="err-msg" id="dateErr"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="timeText">🕐 সময় নির্বাচন করুন</label>
+          <div class="dt-box">
+            <div class="dt-row">
+              <span class="dt-ic">🕐</span>
+              <div class="input-with-btn">
+                <input type="text" id="timeText" placeholder="14:30 বা 10:00 AM" maxlength="11" inputmode="text" autocomplete="off">
+                <button type="button" class="icon-btn" onclick="openNativeTime()" title="ঘড়ি">🕐</button>
+              </div>
+            </div>
+            <div class="err-msg" id="timeErr"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="repeat">🔄 পুনরাবৃত্তি (Repeat)</label>
+          <select id="repeat">
+            <option value="none">একবার (পুনরাবৃত্তি নেই)</option>
+            <option value="daily">প্রতিদিন</option>
+            <option value="weekly">সপ্তাহে একবার (৭ দিন পর)</option>
+            <option value="15days">১৫ দিন পর</option>
+            <option value="monthly">মাসে একবার</option>
+            <option value="6months">৬ মাস পর</option>
+            <option value="yearly">বছরে একবার</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="note">📝 নোট / বিবরণ (ঐচ্ছিক)</label>
+          <textarea id="note" placeholder="কাজের অতিরিক্ত তথ্য..."></textarea>
+        </div>
+
+        <button class="btn-primary" id="saveTaskBtn" onclick="saveTaskForm()">✅ কাজ যোগ করুন</button>
+        <button class="btn-secondary-cancel" id="cancelEditBtn" onclick="cancelEditAndGoHome()">বাতিল করুন</button>
+      </div>
+    </div>
+
+    <input type="date" id="nativeDate" class="native-picker" onchange="handleNativeDate()">
+    <input type="time" id="nativeTime" class="native-picker" onchange="handleNativeTime()">
+  </div>
+
+  <!-- ==================== HISTORY ==================== -->
+  <div id="historyPage" class="page">
+    <div class="appbar">
+      <div class="appbar-row">
+        <div class="appbar-left">
+          <button class="back-btn" onclick="goTo('homePage')">←</button>
+          <div>
+            <h1 style="font-size:20px;">🕘 কাজের হিস্টোরি</h1>
+            <div class="sub">সম্পন্ন করা সব কাজের রেকর্ড</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" style="padding-top:16px;">
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM NAV ==================== -->
+  <div class="bottom-nav">
+    <button class="nav-item active" id="navHome" onclick="goTo('homePage')">
+      <span class="ni-ic">🏠</span> বাকি কাজ
+    </button>
+    <button class="nav-item admin-only" id="navForm" onclick="openAddForm()">
+      <span class="ni-ic">➕</span> নতুন কাজ
+    </button>
+    <button class="nav-item" id="navHistory" onclick="goTo('historyPage')">
+      <span class="ni-ic">🕘</span> হিস্টোরি
+    </button>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRM DELETE -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h3>🗑️ নিশ্চিত করুন</h3>
+    <p id="confirmText">আপনি কি এই কাজটি মুছে ফেলতে চান?</p>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeConfirmModal()">বাতিল</button>
+      <button class="btn-modal-danger" id="confirmDeleteBtn">হ্যাঁ, মুছুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BACKUP / RESTORE -->
+<div class="modal-overlay" id="backupModal">
+  <div class="modal-box">
+    <h3>💾 ব্যাকআপ ও রিস্টোর</h3>
+    <p>নিচের লেখাটি কপি করে রাখুন। অন্য কোথাও খুললে পেস্ট করে <b>রিস্টোর</b> চাপুন।</p>
+    <textarea id="backupText" placeholder="এখানে ডেটা আসবে..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeBackupModal()">বন্ধ</button>
+      <button class="btn-modal-ok" onclick="copyBackup()">কপি</button>
+      <button class="btn-modal-ok" onclick="restoreBackup()">রিস্টোর</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== AUTHENTICATION & ROLES ===== */
+var USERS = {
+  'Milon': { pass: '4247', role: 'user', label: 'ইউজার' },
+  'Admin': { pass: 'Milon1998@', role: 'admin', label: 'এডমিন' }
+};
+var currentUser = null; // { username, role, label }
+var editingTaskId = null;
+
+function isAdmin() {
+  return Boolean(currentUser && currentUser.role === 'admin');
+}
+
+function loadSession() {
+  try {
+    var raw = sessionStorage.getItem('officeTasksAuth');
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (s && s.username && USERS[s.username] && USERS[s.username].role === s.role) {
+        currentUser = { username: s.username, role: s.role, label: USERS[s.username].label };
+      }
+    }
+  } catch (e) {}
+}
+
+function saveSession() {
+  try {
+    if (currentUser) sessionStorage.setItem('officeTasksAuth', JSON.stringify(currentUser));
+    else sessionStorage.removeItem('officeTasksAuth');
+  } catch (e) {}
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  var u = document.getElementById('loginUser').value.trim();
+  var p = document.getElementById('loginPass').value;
+  var errEl = document.getElementById('loginErr');
+
+  if (USERS[u] && USERS[u].pass === p) {
+    currentUser = { username: u, role: USERS[u].role, label: USERS[u].label };
+    saveSession();
+    errEl.style.display = 'none';
+    document.getElementById('loginPass').value = '';
+    applyRoleUI();
+    showApp();
+    showToast('✅ স্বাগতম, ' + u + ' (' + currentUser.label + ')!');
+  } else {
+    errEl.textContent = '❌ ইউজারনেম বা পাসওয়ার্ড ভুল হয়েছে!';
+    errEl.style.display = 'block';
+  }
+}
+
+function logout() {
+  currentUser = null;
+  editingTaskId = null;
+  saveSession();
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginErr').style.display = 'none';
+  showToast('👋 লগআউট সম্পন্ন হয়েছে');
+}
+
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  goTo('homePage');
+}
+
+function applyRoleUI() {
+  if (!currentUser) return;
+  document.getElementById('roleBadge').textContent = isAdmin() ? '👑 এডমিন: ' + currentUser.username : '👤 ইউজার: ' + currentUser.username;
+  document.getElementById('homeSub').textContent = isAdmin()
+    ? 'সম্পূর্ণ এক্সেস — কাজ যোগ, এডিট, ডিলিট ও সম্পন্ন করুন'
+    : 'শুধু কাজ দেখা ও দিনে একবার সম্পন্ন করার অনুমতি';
+
+  var adminEls = document.querySelectorAll('.admin-only');
+  for (var i = 0; i < adminEls.length; i++) {
+    adminEls[i].style.display = isAdmin() ? '' : 'none';
+  }
+}
+
+function requireAdmin() {
+  if (!isAdmin()) {
+    showToast('⛔ এই কাজের জন্য এডমিন এক্সেস প্রয়োজন!');
+    return false;
+  }
+  return true;
+}
+
+/* ===== SAFE STORAGE ===== */
+var tasks = [];
+var storageOK = false;
+
+function normalizeTask(t) {
+  if (!t || typeof t !== 'object') return null;
+  var id = Number(t.id);
+  var title = typeof t.title === 'string' ? t.title.trim() : '';
+  var dt = new Date(t.time);
+  if (!id || !isFinite(id) || !title || isNaN(dt.getTime())) return null;
+
+  var validRepeats = ['none', 'daily', 'weekly', '15days', 'monthly', '6months', 'yearly'];
+  var repeat = validRepeats.indexOf(t.repeat) !== -1 ? t.repeat : 'none';
+
+  return {
+    id: id,
+    parentId: t.parentId ? Number(t.parentId) : null,
+    seriesId: typeof t.seriesId === 'string' && t.seriesId ? t.seriesId : ('S_' + id),
+    title: title,
+    time: dt.toISOString(),
+    repeat: repeat,
+    note: typeof t.note === 'string' ? t.note : '',
+    done: Boolean(t.done),
+    completedAt: t.completedAt ? Number(t.completedAt) : null,
+    notified: Boolean(t.notified)
+  };
+}
+
+function loadTasks() {
+  var loaded = [];
+  try {
+    var raw = localStorage.getItem('officeTasksBD');
+    if (raw !== null) {
+      loaded = JSON.parse(raw || '[]');
+      storageOK = true;
+    } else {
+      localStorage.setItem('officeTasksBD_test', '1');
+      localStorage.removeItem('officeTasksBD_test');
+      storageOK = true;
+    }
+  } catch (e) {
+    storageOK = false;
+    try {
+      if (window.name && window.name.indexOf('TASKS:') === 0) {
+        loaded = JSON.parse(window.name.slice(6));
+      }
+    } catch (e2) {}
+  }
+
+  tasks = [];
+  if (Array.isArray(loaded)) {
+    for (var i = 0; i < loaded.length; i++) {
+      var clean = normalizeTask(loaded[i]);
+      if (clean) tasks.push(clean);
+    }
+  }
+}
+
+function save() {
+  var json = JSON.stringify(tasks);
+  try {
+    localStorage.setItem('officeTasksBD', json);
+    storageOK = true;
+  } catch (e) {
+    storageOK = false;
+  }
+  try { window.name = 'TASKS:' + json; } catch (e) {}
+}
+
+/* ===== NOTIFICATION PERMISSION (USER-TRIGGERED) ===== */
+function updateNotifyBtn() {
+  var btn = document.getElementById('notifyBtn');
+  if (!btn) return;
+  if (!('Notification' in window)) {
+    btn.style.display = 'none';
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    btn.textContent = '🔔 চালু';
+    btn.title = 'নোটিফিকেশন চালু আছে';
+  } else if (Notification.permission === 'denied') {
+    btn.textContent = '🔕';
+    btn.title = 'নোটিফিকেশন ব্লক করা আছে';
+  } else {
+    btn.textContent = '🔔';
+    btn.title = 'নোটিফিকেশন চালু করুন';
+  }
+}
+
+function requestNotifyPermission() {
+  if (!('Notification' in window)) {
+    showToast('এই ব্রাউজারে নোটিফিকেশন সাপোর্ট করে না।');
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    showToast('✅ নোটিফিকেশন ইতিমধ্যে চালু আছে!');
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    showToast('⚠️ ব্রাউজার সেটিংস থেকে নোটিফিকেশন অনুমতি দিন।');
+    return;
+  }
+  Notification.requestPermission().then(function(perm) {
+    updateNotifyBtn();
+    if (perm === 'granted') showToast('✅ নোটিফিকেশন চালু হয়েছে!');
+    else showToast('নোটিফিকেশন চালু করা হয়নি।');
+  }).catch(function() {});
+}
+
+/* ===== DATE HELPERS ===== */
+function getDateKey(dateObj) {
+  var d = dateObj.getDate();
+  var m = dateObj.getMonth() + 1;
+  var y = dateObj.getFullYear();
+  return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2);
+}
+
+function formatDateTime(isoOrMs) {
+  var d = new Date(isoOrMs);
+  var dd = ('0' + d.getDate()).slice(-2);
+  var mm = ('0' + (d.getMonth() + 1)).slice(-2);
+  var yy = d.getFullYear();
+  var hh = ('0' + d.getHours()).slice(-2);
+  var mi = ('0' + d.getMinutes()).slice(-2);
+  return dd + '/' + mm + '/' + yy + ', ' + hh + ':' + mi;
+}
+
+function formatDateShort(dateObj) {
+  var dd = ('0' + dateObj.getDate()).slice(-2);
+  var mm = ('0' + (dateObj.getMonth() + 1)).slice(-2);
+  return dd + '/' + mm + '/' + dateObj.getFullYear();
+}
+
+/* ===== NAV ===== */
+function goTo(pageId) {
+  if (pageId === 'formPage' && !requireAdmin()) return;
+
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo(0, 0);
+
+  var navs = document.querySelectorAll('.nav-item');
+  for (var j = 0; j < navs.length; j++) navs[j].classList.remove('active');
+  if (pageId === 'homePage') { document.getElementById('navHome').classList.add('active'); renderHome(); }
+  if (pageId === 'formPage') {
+    document.getElementById('navForm').classList.add('active');
+    document.getElementById('dateErr').textContent = '';
+    document.getElementById('timeErr').textContent = '';
+  }
+  if (pageId === 'historyPage') { document.getElementById('navHistory').classList.add('active'); renderHistory(); }
+}
+
+function openAddForm() {
+  if (!requireAdmin()) return;
+  editingTaskId = null;
+  document.getElementById('formHeading').textContent = 'নতুন অফিসের কাজ';
+  document.getElementById('saveTaskBtn').textContent = '✅ কাজ যোগ করুন';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+  document.getElementById('title').value = '';
+  document.getElementById('note').value = '';
+  document.getElementById('repeat').value = 'none';
+  setupDefaults();
+  goTo('formPage');
+}
+
+function openEditForm(id) {
+  if (!requireAdmin()) return;
+  var task = null;
+  for (var i = 0; i < tasks.length; i++) {
+    if (tasks[i].id === id) { task = tasks[i]; break; }
+  }
+  if (!task) return;
+
+  editingTaskId = id;
+  var d = new Date(task.time);
+  var dd = ('0' + d.getDate()).slice(-2);
+  var mo = ('0' + (d.getMonth() + 1)).slice(-2);
+  var y = d.getFullYear();
+  var hh = ('0' + d.getHours()).slice(-2);
+  var mi = ('0' + d.getMinutes()).slice(-2);
+
+  document.getElementById('formHeading').textContent = 'কাজ এডিট করুন';
+  document.getElementById('saveTaskBtn').textContent = '💾 পরিবর্তন সেভ করুন';
+  document.getElementById('cancelEditBtn').style.display = 'block';
+  document.getElementById('title').value = task.title;
+  document.getElementById('dateText').value = dd + '/' + mo + '/' + y;
+  document.getElementById('timeText').value = hh + ':' + mi;
+  document.getElementById('nativeDate').value = y + '-' + mo + '-' + dd;
+  document.getElementById('nativeTime').value = hh + ':' + mi;
+  document.getElementById('repeat').value = task.repeat || 'none';
+  document.getElementById('note').value = task.note || '';
+  goTo('formPage');
+}
+
+function cancelEditAndGoHome() {
+  editingTaskId = null;
+  goTo('homePage');
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+/* ===== DATE / TIME PICKER ===== */
+function openNativeDate() {
+  var el = document.getElementById('nativeDate');
+  if (el.showPicker) { try { el.showPicker(); return; } catch(e) {} }
+  el.focus(); el.click();
+}
+function openNativeTime() {
+  var el = document.getElementById('nativeTime');
+  if (el.showPicker) { try { el.showPicker(); return; } catch(e) {} }
+  el.focus(); el.click();
+}
+function handleNativeDate() {
+  var val = document.getElementById('nativeDate').value;
+  if (!val) return;
+  var parts = val.split('-');
+  document.getElementById('dateText').value = parts[2] + '/' + parts[1] + '/' + parts[0];
+  document.getElementById('dateErr').textContent = '';
+}
+function handleNativeTime() {
+  var val = document.getElementById('nativeTime').value;
+  if (!val) return;
+  document.getElementById('timeText').value = val;
+  document.getElementById('timeErr').textContent = '';
+}
+
+/* ===== PARSE MANUAL INPUT ===== */
+function parseDateStr(str) {
+  str = (str || '').trim().replace(/[.\-\s]/g, '/');
+  var m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if (!m) return null;
+  var d = parseInt(m[1], 10), mo = parseInt(m[2], 10), y = parseInt(m[3], 10);
+  if (y < 100) y += 2000;
+  if (d < 1 || d > 31 || mo < 1 || mo > 12 || y < 2000 || y > 2100) return null;
+  var dt = new Date(y, mo - 1, d);
+  if (dt.getDate() !== d || dt.getMonth() !== mo - 1) return null;
+  return { y: y, mo: mo, d: d };
+}
+function parseTimeStr(str) {
+  str = (str || '').trim().toUpperCase().replace(/\./g, ':').replace(/\s+/g, ' ');
+  var m = str.match(/^(\d{1,2})(?::(\d{1,2}))?\s*(AM|PM)$/);
+  if (m) {
+    var h = parseInt(m[1], 10), min = m[2] ? parseInt(m[2], 10) : 0;
+    if (h < 1 || h > 12 || min > 59) return null;
+    if (m[3] === 'AM') h = (h === 12) ? 0 : h;
+    else h = (h === 12) ? 12 : h + 12;
+    return { hh: h, mm: min };
+  }
+  m = str.match(/^(\d{1,2})(?::(\d{1,2}))?$/);
+  if (m) {
+    var h2 = parseInt(m[1], 10), min2 = m[2] ? parseInt(m[2], 10) : 0;
+    if (h2 < 0 || h2 > 23 || min2 > 59) return null;
+    return { hh: h2, mm: min2 };
+  }
+  return null;
+}
+
+function validateDate() {
+  var v = document.getElementById('dateText').value.trim();
+  var err = document.getElementById('dateErr');
+  if (!v) { err.textContent = ''; return; }
+  err.textContent = parseDateStr(v) ? '' : '❌ সঠিক তারিখ লিখুন (যেমন 25/12/2026)';
+}
+function validateTime() {
+  var v = document.getElementById('timeText').value.trim();
+  var err = document.getElementById('timeErr');
+  if (!v) { err.textContent = ''; return; }
+  err.textContent = parseTimeStr(v) ? '' : '❌ সঠিক সময় লিখুন (যেমন 14:30 বা 10:00 AM)';
+}
+document.getElementById('dateText').addEventListener('input', validateDate);
+document.getElementById('timeText').addEventListener('input', validateTime);
+
+function getSelectedDateTime() {
+  var dP = parseDateStr(document.getElementById('dateText').value);
+  var tP = parseTimeStr(document.getElementById('timeText').value);
+  if (!dP || !tP) return null;
+  return new Date(dP.y, dP.mo - 1, dP.d, tP.hh, tP.mm, 0, 0);
+}
+
+/* ===== ADD / EDIT TASK ===== */
+function saveTaskForm() {
+  if (!requireAdmin()) return;
+
+  var title = document.getElementById('title').value.trim();
+  var dt = getSelectedDateTime();
+  var repeat = document.getElementById('repeat').value;
+  var note = document.getElementById('note').value.trim();
+
+  if (!title) { showToast('⚠️ কাজের নাম লিখুন!'); return; }
+  if (!dt) { showToast('⚠️ সঠিক তারিখ ও সময় দিন!'); return; }
+
+  if (editingTaskId !== null) {
+    for (var i = 0; i < tasks.length; i++) {
+      if (tasks[i].id === editingTaskId) {
+        tasks[i].title = title;
+        tasks[i].time = dt.toISOString();
+        tasks[i].repeat = repeat;
+        tasks[i].note = note;
+        tasks[i].notified = false;
+        break;
+      }
+    }
+    editingTaskId = null;
+    save();
+    showToast('✅ কাজটি আপডেট হয়েছে!');
+  } else {
+    var newId = Date.now();
+    tasks.push({
+      id: newId,
+      parentId: null,
+      seriesId: 'S_' + newId,
+      title: title,
+      time: dt.toISOString(),
+      repeat: repeat,
+      note: note,
+      done: false,
+      completedAt: null,
+      notified: false
+    });
+    save();
+    showToast('✅ নতুন কাজ সেভ হয়েছে!');
+  }
+
+  document.getElementById('title').value = '';
+  document.getElementById('note').value = '';
+  document.getElementById('repeat').value = 'none';
+  document.getElementById('dateErr').textContent = '';
+  document.getElementById('timeErr').textContent = '';
+  setupDefaults();
+  goTo('homePage');
+}
+
+/* ===== REPEAT CALCULATION ===== */
+function getNextDate(isoTime, repeatType) {
+  var original = new Date(isoTime);
+  var now = new Date();
+  var base = original.getTime() < now.getTime()
+    ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), original.getHours(), original.getMinutes(), 0, 0)
+    : new Date(original.getTime());
+
+  if (repeatType === 'daily') base.setDate(base.getDate() + 1);
+  else if (repeatType === 'weekly') base.setDate(base.getDate() + 7);
+  else if (repeatType === '15days') base.setDate(base.getDate() + 15);
+  else if (repeatType === 'monthly') base.setMonth(base.getMonth() + 1);
+  else if (repeatType === '6months') base.setMonth(base.getMonth() + 6);
+  else if (repeatType === 'yearly') base.setFullYear(base.getFullYear() + 1);
+  else return null;
+  return base;
+}
+
+function getRepeatLabel(repeat) {
+  var map = {
+    'none': 'একবার',
+    'daily': '🔄 প্রতিদিন',
+    'weekly': '🔄 সপ্তাহে একবার',
+    '15days': '🔄 ১৫ দিন পর',
+    'monthly': '🔄 মাসে একবার',
+    '6months': '🔄 ৬ মাস পর',
+    'yearly': '🔄 বছরে একবার'
+  };
+  return map[repeat] || 'একবার';
+}
+
+/* ===== COMPLETE TASK (দিনে একবার গার্ড) ===== */
+function completeTask(id) {
+  var task = null;
+  for (var i = 0; i < tasks.length; i++) {
+    if (tasks[i].id === id) { task = tasks[i]; break; }
+  }
+  if (!task || task.done) return;
+
+  var todayKey = getDateKey(new Date());
+  var taskDayKey = getDateKey(new Date(task.time));
+
+  if (taskDayKey > todayKey) {
+    showToast('⏳ এটি আসন্ন কাজ! নির্ধারিত দিনে সম্পন্ন করতে পারবেন।');
+    return;
+  }
+
+  var sId = task.seriesId || ('S_' + task.id);
+  for (var k = 0; k < tasks.length; k++) {
+    var t = tasks[k];
+    if (t.done && t.completedAt) {
+      var cDay = getDateKey(new Date(t.completedAt));
+      var tSId = t.seriesId || ('S_' + t.id);
+      if (cDay === todayKey && tSId === sId) {
+        showToast('⚠️ এই কাজটি আজ ইতিমধ্যে একবার সম্পন্ন করা হয়েছে! আগামীকাল আবার করতে পারবেন।');
+        return;
+      }
+    }
+  }
+
+  task.done = true;
+  task.completedAt = Date.now();
+
+  var nextMsg = '🎉 কাজ সম্পন্ন! হিস্টোরিতে যোগ হয়েছে';
+  if (task.repeat && task.repeat !== 'none') {
+    var nextDate = getNextDate(task.time, task.repeat);
+    if (nextDate) {
+      tasks.push({
+        id: Date.now() + Math.floor(Math.random() * 1000) + 1,
+        parentId: task.id,
+        seriesId: sId,
+        title: task.title,
+        time: nextDate.toISOString(),
+        repeat: task.repeat,
+        note: task.note,
+        done: false,
+        completedAt: null,
+        notified: false
+      });
+      nextMsg = '🎉 সম্পন্ন! পরের কাজ ' + formatDateShort(nextDate) + ' তারিখে আসন্ন তালিকায় যোগ হয়েছে';
+    }
+  }
+
+  save();
+  showToast(nextMsg);
+  renderHome();
+}
+
+/* ===== UNDO (ADMIN ONLY) ===== */
+function undoTask(id) {
+  if (!requireAdmin()) return;
+  var target = null;
+  for (var i = 0; i < tasks.length; i++) {
+    if (tasks[i].id === id) { target = tasks[i]; break; }
+  }
+  if (!target) return;
+  target.done = false;
+  target.completedAt = null;
+
+  var newTasks = [];
+  for (var j = 0; j < tasks.length; j++) {
+    if (!tasks[j].done && tasks[j].parentId === id) continue;
+    newTasks.push(tasks[j]);
+  }
+  tasks = newTasks;
+
+  save();
+  showToast('↩️ কাজটি আবার বাকি তালিকায় যোগ হয়েছে');
+  renderHistory();
+}
+
+/* ===== DELETE (ADMIN ONLY) ===== */
+var pendingDeleteId = null;
+function deleteTask(id) {
+  if (!requireAdmin()) return;
+  pendingDeleteId = id;
+  document.getElementById('confirmModal').classList.add('show');
+}
+function closeConfirmModal() {
+  pendingDeleteId = null;
+  document.getElementById('confirmModal').classList.remove('show');
+}
+document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+  if (!requireAdmin() || pendingDeleteId === null) return;
+  var id = pendingDeleteId;
+  var newTasks = [];
+  for (var i = 0; i < tasks.length; i++) {
+    if (tasks[i].id !== id) newTasks.push(tasks[i]);
+  }
+  tasks = newTasks;
+  save();
+  closeConfirmModal();
+  renderHome();
+  renderHistory();
+  showToast('🗑️ মুছে ফেলা হয়েছে');
+});
+
+/* ===== BACKUP / RESTORE (ADMIN ONLY) ===== */
+function openBackupModal() {
+  if (!requireAdmin()) return;
+  document.getElementById('backupText').value = JSON.stringify(tasks);
+  document.getElementById('backupModal').classList.add('show');
+}
+function closeBackupModal() {
+  document.getElementById('backupModal').classList.remove('show');
+}
+function copyBackup() {
+  var el = document.getElementById('backupText');
+  var text = el.value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      showToast('📋 কপি হয়েছে!');
+    }).catch(function() {
+      fallbackCopy(el);
+    });
+  } else {
+    fallbackCopy(el);
+  }
+}
+function fallbackCopy(el) {
+  el.select();
+  try {
+    var ok = document.execCommand('copy');
+    showToast(ok ? '📋 কপি হয়েছে!' : 'নিজে সিলেক্ট করে কপি করুন');
+  } catch (e) {
+    showToast('নিজে সিলেক্ট করে কপি করুন');
+  }
+}
+function restoreBackup() {
+  if (!requireAdmin()) return;
+  var txt = document.getElementById('backupText').value.trim();
+  if (!txt) { showToast('⚠️ আগে ব্যাকআপ ডেটা পেস্ট করুন'); return; }
+  try {
+    var parsed = JSON.parse(txt);
+    if (!Array.isArray(parsed)) throw new Error('not array');
+    var cleanList = [];
+    for (var i = 0; i < parsed.length; i++) {
+      var clean = normalizeTask(parsed[i]);
+      if (clean) cleanList.push(clean);
+    }
+    if (parsed.length > 0 && cleanList.length === 0) throw new Error('no valid tasks');
+    tasks = cleanList;
+    save();
+    closeBackupModal();
+    renderHome();
+    renderHistory();
+    showToast('✅ ' + cleanList.length + 'টি কাজ রিস্টোর হয়েছে!');
+  } catch (e) {
+    showToast('❌ ভুল ব্যাকআপ ফরম্যাট!');
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function(c) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+/* ===== EVENT DELEGATION FOR LISTS ===== */
+document.addEventListener('click', function(e) {
+  var btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  var action = btn.getAttribute('data-action');
+  var id = Number(btn.getAttribute('data-id'));
+  if (!id) return;
+  if (action === 'complete') completeTask(id);
+  else if (action === 'edit') openEditForm(id);
+  else if (action === 'delete') deleteTask(id);
+  else if (action === 'undo') undoTask(id);
+  else if (action === 'locked') lockedNotice(id);
+});
+
+/* ===== RENDER HOME ===== */
+function renderHome() {
+  var admin = isAdmin();
+  var todayKey = getDateKey(new Date());
+  var pendingToday = [];
+  var upcoming = [];
+  var doneTodayCount = 0;
+
+  for (var i = 0; i < tasks.length; i++) {
+    var t = tasks[i];
+    if (t.done) {
+      if (t.completedAt && getDateKey(new Date(t.completedAt)) === todayKey) {
+        doneTodayCount++;
+      }
+    } else {
+      var tKey = getDateKey(new Date(t.time));
+      if (tKey <= todayKey) pendingToday.push(t);
+      else upcoming.push(t);
+    }
+  }
+
+  document.getElementById('statPending').textContent = pendingToday.length;
+  document.getElementById('statDone').textContent = doneTodayCount;
+
+  var listEl = document.getElementById('pendingList');
+  if (pendingToday.length === 0) {
+    listEl.innerHTML = '<div class="empty"><div class="ic">🎉</div><p>আজকের সব কাজ সম্পন্ন হয়েছে!<br>আগামীকালের কাজ আসন্ন তালিকায় অপেক্ষা করছে।</p></div>';
+  } else {
+    pendingToday.sort(function(a, b) { return new Date(a.time) - new Date(b.time); });
+    var html = '';
+    for (var j = 0; j < pendingToday.length; j++) {
+      var pt = pendingToday[j];
+      var isOverdue = getDateKey(new Date(pt.time)) < todayKey;
+      html += '<div class="task-card">' +
+        '<div class="task-top"><div class="task-title">' + escapeHtml(pt.title) + '</div></div>' +
+        '<div class="task-meta">' +
+          '<span>🕐 ' + formatDateTime(pt.time) + '</span>' +
+          (isOverdue ? '<span class="overdue-badge">⚠️ বকেয়া</span>' : '<span class="today-badge">📌 আজকের কাজ</span>') +
+          (pt.repeat && pt.repeat !== 'none' ? '<span class="repeat-badge">' + getRepeatLabel(pt.repeat) + '</span>' : '') +
+        '</div>' +
+        (pt.note ? '<div class="task-note">📝 ' + escapeHtml(pt.note) + '</div>' : '') +
+        '<div class="task-actions">' +
+          '<button class="btn-complete" data-action="complete" data-id="' + pt.id + '">✅ সম্পন্ন করুন (দিনে ১ বার)</button>' +
+          (admin ? '<button class="btn-icon-edit" data-action="edit" data-id="' + pt.id + '" title="এডিট">✏️</button>' : '') +
+          (admin ? '<button class="btn-icon-del" data-action="delete" data-id="' + pt.id + '" title="মুছুন">🗑️</button>' : '') +
+        '</div>' +
+      '</div>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  var upSec = document.getElementById('upcomingSection');
+  var upList = document.getElementById('upcomingList');
+  if (upcoming.length === 0) {
+    upSec.style.display = 'none';
+  } else {
+    upSec.style.display = 'block';
+    upcoming.sort(function(a, b) { return new Date(a.time) - new Date(b.time); });
+    var uhtml = '';
+    for (var k = 0; k < upcoming.length; k++) {
+      var u = upcoming[k];
+      var uDate = new Date(u.time);
+      uhtml += '<div class="task-card upcoming-card">' +
+        '<div class="task-top"><div class="task-title">' + escapeHtml(u.title) + '</div></div>' +
+        '<div class="task-meta">' +
+          '<span>📅 ' + formatDateTime(u.time) + '</span>' +
+          '<span class="locked-badge">⏳ লক করা</span>' +
+          (u.repeat && u.repeat !== 'none' ? '<span class="repeat-badge">' + getRepeatLabel(u.repeat) + '</span>' : '') +
+        '</div>' +
+        (u.note ? '<div class="task-note">📝 ' + escapeHtml(u.note) + '</div>' : '') +
+        '<div class="task-actions">' +
+          '<button class="btn-locked" data-action="locked" data-id="' + u.id + '">🔒 ' + formatDateShort(uDate) + ' তারিখে করুন</button>' +
+          (admin ? '<button class="btn-icon-edit" data-action="edit" data-id="' + u.id + '" title="এডিট">✏️</button>' : '') +
+          (admin ? '<button class="btn-icon-del" data-action="delete" data-id="' + u.id + '" title="মুছুন">🗑️</button>' : '') +
+        '</div>' +
+      '</div>';
+    }
+    upList.innerHTML = uhtml;
+  }
+}
+
+function lockedNotice(id) {
+  for (var i = 0; i < tasks.length; i++) {
+    if (tasks[i].id === id) {
+      var d = new Date(tasks[i].time);
+      showToast('⏳ এই কাজটি ' + formatDateShort(d) + ' তারিখে সক্রিয় হবে!');
+      return;
+    }
+  }
+}
+
+/* ===== RENDER HISTORY ===== */
+function renderHistory() {
+  var admin = isAdmin();
+  var done = [];
+  for (var i = 0; i < tasks.length; i++) {
+    if (tasks[i].done) done.push(tasks[i]);
+  }
+  var listEl = document.getElementById('historyList');
+
+  if (done.length === 0) {
+    listEl.innerHTML = '<div class="empty"><div class="ic">🕘</div><p>এখনো কোনো কাজ সম্পন্ন হয়নি।<br>হোম পেজ থেকে কাজ সম্পন্ন করলে এখানে জমা হবে।</p></div>';
+    return;
+  }
+
+  done.sort(function(a, b) { return (b.completedAt || 0) - (a.completedAt || 0); });
+
+  var html = '';
+  for (var j = 0; j < done.length; j++) {
+    var t = done[j];
+    html += '<div class="history-card">' +
+      '<div class="hist-badge">✅ সম্পন্ন হয়েছে</div>' +
+      '<div class="task-title">' + escapeHtml(t.title) + '</div>' +
+      '<div class="task-meta" style="margin-top:6px;">' +
+        '<span>📅 নির্ধারিত ছিল: ' + formatDateTime(t.time) + '</span>' +
+        (t.repeat && t.repeat !== 'none' ? '<span class="repeat-badge">' + getRepeatLabel(t.repeat) + '</span>' : '') +
+      '</div>' +
+      (t.completedAt ? '<div class="task-meta"><span>✔️ সম্পন্নের সময়: ' + formatDateTime(t.completedAt) + '</span></div>' : '') +
+      (t.note ? '<div class="task-note" style="margin-top:6px;">📝 ' + escapeHtml(t.note) + '</div>' : '') +
+      (admin
+        ? '<div class="hist-actions">' +
+            '<button class="btn-undo" data-action="undo" data-id="' + t.id + '">↩️ ফিরিয়ে আনুন</button>' +
+            '<button class="btn-del-hist" data-action="delete" data-id="' + t.id + '">🗑️ মুছুন</button>' +
+          '</div>'
+        : '') +
+    '</div>';
+  }
+  listEl.innerHTML = html;
+}
+
+/* ===== NOTIFICATIONS ===== */
+setInterval(function() {
+  if (!currentUser) return;
+  var now = Date.now();
+  var changed = false;
+  for (var i = 0; i < tasks.length; i++) {
+    var t = tasks[i];
+    if (!t.done && !t.notified && new Date(t.time).getTime() <= now) {
+      t.notified = true;
+      changed = true;
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('🏢 অফিসের কাজ: ' + t.title, {
+            body: (t.note || '') + ' — সময় হয়েছে!',
+            tag: 'task-' + t.id
+          });
+        } else {
+          showToast('🔔 কাজের সময় হয়েছে: ' + t.title);
+        }
+      } catch (e) {}
+    }
+  }
+  if (changed) save();
+}, 30000);
+
+/* ===== INIT ===== */
+function setupDefaults() {
+  var now = new Date();
+  var d = ('0' + now.getDate()).slice(-2);
+  var mo = ('0' + (now.getMonth() + 1)).slice(-2);
+  var y = now.getFullYear();
+  var hh = ('0' + now.getHours()).slice(-2);
+  var mi = ('0' + now.getMinutes()).slice(-2);
+  document.getElementById('dateText').value = d + '/' + mo + '/' + y;
+  document.getElementById('timeText').value = hh + ':' + mi;
+  document.getElementById('nativeDate').value = y + '-' + mo + '-' + d;
+  document.getElementById('nativeTime').value = hh + ':' + mi;
+}
+
+loadTasks();
+if (!storageOK) {
+  document.getElementById('storageNote').style.display = 'block';
+}
+updateNotifyBtn();
+setupDefaults();
+loadSession();
+if (currentUser) {
+  applyRoleUI();
+  showApp();
+}
+</script>
+</body>
+</html>
